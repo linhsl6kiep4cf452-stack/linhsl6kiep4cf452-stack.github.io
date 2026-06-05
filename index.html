@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小铭的个人主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #000;
+            overflow-x: hidden;
+        }
+
+        /* 视频背景区域 */
+        .video-section {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #bgVideo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* 毛玻璃覆盖层 */
+        .video-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 1;
+        }
+
+        .text-overlay {
+            z-index: 2;
+        }
+
+        /* 文字覆盖层 */
+        .text-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .greeting {
+            font-size: 4rem;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            text-align: center;
+        }
+
+        .greeting.visible {
+            opacity: 1;
+        }
+
+        .typewriter {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-top: 30px;
+            min-height: 2em;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            transition: opacity 1s ease;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .typewriter.visible {
+            opacity: 1;
+        }
+
+        .typewriter .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: #fff;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* 滚动提示 */
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 10;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-hint.visible {
+            opacity: 0.8;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        /* 动漫图片扇形展示区域 */
+        .anime-section {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+            padding: 80px 0;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .anime-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(100, 150, 255, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .anime-title {
+            text-align: center;
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px rgba(100, 150, 255, 0.5);
+        }
+
+        .fan-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .fan-item {
+            position: absolute;
+            width: 250px;
+            height: 350px;
+            transition: all 0.5s ease;
+            transform-origin: center bottom;
+            cursor: pointer;
+        }
+
+        .fan-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                        inset 0 0 20px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .fan-item:hover img {
+            box-shadow: 0 15px 50px rgba(100, 150, 255, 0.4),
+                        inset 0 0 30px rgba(255, 255, 255, 0.2);
+            border-color: rgba(100, 150, 255, 0.5);
+        }
+
+        .scroll-tip {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+            margin-top: 40px;
+            letter-spacing: 2px;
+        }
+
+        /* 视频展示区域 */
+        .video-gallery-section {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+            padding: 80px 0;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 背景装饰文字 */
+        .bg-text {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.04);
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            pointer-events: none;
+            white-space: nowrap;
+            animation: fadeInOut 8s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            30%, 70% { opacity: 1; }
+        }
+
+        .bg-text:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            font-size: 4rem;
+            animation-delay: 0s;
+        }
+
+        .bg-text:nth-child(2) {
+            top: 25%;
+            right: 8%;
+            font-size: 3rem;
+            animation-delay: 2s;
+        }
+
+        .bg-text:nth-child(3) {
+            bottom: 30%;
+            left: 10%;
+            font-size: 3.5rem;
+            animation-delay: 4s;
+        }
+
+        .bg-text:nth-child(4) {
+            bottom: 15%;
+            right: 5%;
+            font-size: 2.5rem;
+            animation-delay: 6s;
+        }
+
+        .bg-text:nth-child(5) {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 6rem;
+            animation-delay: 1s;
+        }
+
+        .bg-text:nth-child(6) {
+            top: 70%;
+            left: 20%;
+            font-size: 2rem;
+            animation-delay: 3s;
+        }
+
+        .bg-text:nth-child(7) {
+            top: 15%;
+            left: 60%;
+            font-size: 2.8rem;
+            animation-delay: 5s;
+        }
+
+        .bg-text:nth-child(8) {
+            bottom: 45%;
+            right: 15%;
+            font-size: 3.2rem;
+            animation-delay: 7s;
+        }
+
+        /* 梯形文字 */
+        .trapezoid-text {
+            position: relative;
+            z-index: 2;
+            margin-top: 80px;
+            padding: 0 20px;
+        }
+
+        .trap-line {
+            text-align: center;
+            color: #fff;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-style: italic;
+            letter-spacing: 3px;
+            line-height: 2.5;
+            min-height: 1.5em;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .trap-line:nth-child(1) {
+            font-size: 1.6rem;
+            letter-spacing: 10px;
+        }
+
+        .trap-line:nth-child(2) {
+            font-size: 1.9rem;
+            letter-spacing: 6px;
+        }
+
+        .trap-line:nth-child(3) {
+            font-size: 2.2rem;
+            letter-spacing: 5px;
+        }
+
+        .trap-line:nth-child(4) {
+            font-size: 2.5rem;
+            letter-spacing: 4px;
+        }
+
+        .trap-char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .trap-char.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .video-gallery-title {
+            text-align: center;
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 30px rgba(120, 100, 255, 0.8), 0 0 60px rgba(120, 100, 255, 0.4);
+            position: relative;
+            z-index: 2;
+        }
+
+        .video-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .video-card {
+            position: relative;
+            width: 350px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 60px rgba(255, 100, 100, 0.3);
+            border-color: rgba(255, 100, 100, 0.5);
+        }
+
+        .hover-video {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-label {
+            padding: 15px 20px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* 页脚 */
+        footer {
+            background: linear-gradient(180deg, #111 0%, #0a0a0a 100%);
+            color: #666;
+            text-align: center;
+            padding: 30px 0;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- 视频背景区域 -->
+    <section class="video-section" id="videoSection">
+        <video id="bgVideo" autoplay muted playsinline>
+            <source src="视频背景.mp4" type="video/mp4">
+        </video>
+        <div class="text-overlay">
+            <h1 class="greeting" id="greeting">你好，我是小铭</h1>
+            <div class="typewriter" id="typewriter"></div>
+        </div>
+        <div class="scroll-hint" id="scrollHint">↓ 向下滚动查看更多 ↓</div>
+    </section>
+
+    <!-- 动漫图片扇形展示区域 -->
+    <section class="anime-section" id="animeSection">
+        <h2 class="anime-title">Anime Collection</h2>
+        <div class="fan-container" id="fanContainer">
+            <div class="fan-item" style="--i: 0">
+                <img src="动漫图片/微信图片_20260605105100_20_47.jpg" alt="动漫1">
+            </div>
+            <div class="fan-item" style="--i: 1">
+                <img src="动漫图片/微信图片_20260605105101_21_47.jpg" alt="动漫2">
+            </div>
+            <div class="fan-item" style="--i: 2">
+                <img src="动漫图片/微信图片_20260605105101_22_47.jpg" alt="动漫3">
+            </div>
+            <div class="fan-item" style="--i: 3">
+                <img src="动漫图片/微信图片_20260605105102_23_47.jpg" alt="动漫4">
+            </div>
+            <div class="fan-item" style="--i: 4">
+                <img src="动漫图片/微信图片_20260605105103_24_47.jpg" alt="动漫5">
+            </div>
+            <div class="fan-item" style="--i: 5">
+                <img src="动漫图片/微信图片_20260605105104_25_47.jpg" alt="动漫6">
+            </div>
+            <div class="fan-item" style="--i: 6">
+                <img src="动漫图片/微信图片_20260605105105_26_47.jpg" alt="动漫7">
+            </div>
+            <div class="fan-item" style="--i: 7">
+                <img src="动漫图片/微信图片_20260605105106_27_47.jpg" alt="动漫8">
+            </div>
+            <div class="fan-item" style="--i: 8">
+                <img src="动漫图片/微信图片_20260605105107_28_47.jpg" alt="动漫9">
+            </div>
+            <div class="fan-item" style="--i: 9">
+                <img src="动漫图片/微信图片_20260605105108_29_47.jpg" alt="动漫10">
+            </div>
+            <div class="fan-item" style="--i: 10">
+                <img src="动漫图片/微信图片_20260605105109_30_47.jpg" alt="动漫11">
+            </div>
+            <div class="fan-item" style="--i: 11">
+                <img src="动漫图片/微信图片_20260605105110_31_47.jpg" alt="动漫12">
+            </div>
+            <div class="fan-item" style="--i: 12">
+                <img src="动漫图片/微信图片_20260605105110_32_47.jpg" alt="动漫13">
+            </div>
+            <div class="fan-item" style="--i: 13">
+                <img src="动漫图片/微信图片_20260605105111_33_47.jpg" alt="动漫14">
+            </div>
+            <div class="fan-item" style="--i: 14">
+                <img src="动漫图片/微信图片_20260605110513_34_47.jpg" alt="动漫15">
+            </div>
+            <div class="fan-item" style="--i: 15">
+                <img src="动漫图片/微信图片_20260605110514_35_47.jpg" alt="动漫16">
+            </div>
+            <div class="fan-item" style="--i: 16">
+                <img src="动漫图片/微信图片_20260605110515_36_47.jpg" alt="动漫17">
+            </div>
+            <div class="fan-item" style="--i: 17">
+                <img src="动漫图片/微信图片_20260605110516_37_47.jpg" alt="动漫18">
+            </div>
+            <div class="fan-item" style="--i: 18">
+                <img src="动漫图片/微信图片_20260605110517_38_47.jpg" alt="动漫19">
+            </div>
+            <div class="fan-item" style="--i: 19">
+                <img src="动漫图片/微信图片_20260605110518_39_47.jpg" alt="动漫20">
+            </div>
+        </div>
+        <div class="scroll-tip">↑↓ 滑动鼠标滚轮浏览图片</div>
+    </section>
+
+    <!-- 视频展示区域 -->
+    <section class="video-gallery-section" id="videoGallery">
+        <div class="bg-text">Create</div>
+        <div class="bg-text">Imagine</div>
+        <div class="bg-text">Dream</div>
+        <div class="bg-text">Inspire</div>
+        <div class="bg-text">ART</div>
+        <div class="bg-text">Visual Story</div>
+        <div class="bg-text">Motion</div>
+        <div class="bg-text">Magic</div>
+        <h2 class="video-gallery-title">My Video Works</h2>
+        <div class="video-container">
+            <div class="video-card">
+                <video class="hover-video" loop preload="metadata">
+                    <source src="1号.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-card">
+                <video class="hover-video" loop preload="metadata">
+                    <source src="2号.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-card">
+                <video class="hover-video" loop preload="metadata">
+                    <source src="3号.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+        <!-- 梯形文字 -->
+        <div class="trapezoid-text" id="trapezoidText">
+            <div class="trap-line" data-text="In a day,"></div>
+            <div class="trap-line" data-text="I built a personal"></div>
+            <div class="trap-line" data-text="webpage for translation"></div>
+            <div class="trap-line" data-text="with Claude Code."></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 小铭的个人主页 | 用心记录美好瞬间</p>
+    </footer>
+
+    <!-- 音频播放 -->
+    <audio id="bgMusic" autoplay loop>
+        <source src="obj_wo3DlMOGwrbDjj7DisKw_77385688172_1fcc_6a21_cc1d_6b06a6b75744a174159ad4715dd05e46.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 获取元素
+        const video = document.getElementById('bgVideo');
+        const greeting = document.getElementById('greeting');
+        const typewriterEl = document.getElementById('typewriter');
+        const scrollHint = document.getElementById('scrollHint');
+        const music = document.getElementById('bgMusic');
+
+        // 视频事件监听
+        video.addEventListener('timeupdate', function() {
+            // 视频播放到5秒时显示文字
+            if (video.currentTime >= 5) {
+                greeting.classList.add('visible');
+                typewriterEl.classList.add('visible');
+            }
+        });
+
+        // 视频播放结束时停在最后一帧
+        video.addEventListener('ended', function() {
+            video.pause();
+            // 显示滚动提示
+            setTimeout(() => {
+                scrollHint.classList.add('visible');
+            }, 1000);
+        });
+
+        // 尝试自动播放音乐（需要用户交互后才能播放）
+        document.addEventListener('click', function() {
+            music.play().catch(error => {
+                console.log('自动播放被阻止，请点击页面后播放音乐');
+            });
+        }, { once: true });
+
+        // 页面加载后尝试播放音乐
+        window.addEventListener('load', function() {
+            // 延迟尝试播放，给浏览器时间准备
+            setTimeout(() => {
+                music.play().catch(error => {
+                    console.log('需要用户交互才能播放音乐');
+                });
+            }, 500);
+        });
+
+        // 平滑滚动效果
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 打字机效果
+        const quotes = [
+            "Life is not just about survival, but poetry and the distance.",
+            "May you return as young as when you left.",
+            "Stay passionate, embrace the mountains and seas.",
+            "Stars don't ask travelers why, time rewards those who try.",
+            "When you bloom, the breeze comes naturally.",
+            "Face the sun, fear no sorrow.",
+            "Years are peaceful, the world is calm.",
+            "Never forget why you started.",
+            "The best is yet to come.",
+            "Be the change you wish to see in the world."
+        ];
+
+        let quoteIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typeSpeed = 100;
+
+        function typeWriter() {
+            const currentQuote = quotes[quoteIndex];
+
+            if (isDeleting) {
+                typewriterEl.innerHTML = currentQuote.substring(0, charIndex - 1) + '<span class="cursor"></span>';
+                charIndex--;
+                typeSpeed = 50;
+            } else {
+                typewriterEl.innerHTML = currentQuote.substring(0, charIndex + 1) + '<span class="cursor"></span>';
+                charIndex++;
+                typeSpeed = 100;
+            }
+
+            if (!isDeleting && charIndex === currentQuote.length) {
+                isDeleting = true;
+                typeSpeed = 2000; // 打完后停顿2秒
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                quoteIndex = (quoteIndex + 1) % quotes.length;
+                typeSpeed = 500; // 开始新语录前停顿0.5秒
+            }
+
+            setTimeout(typeWriter, typeSpeed);
+        }
+
+        // 文字显示后开始打字机效果
+        setTimeout(typeWriter, 6000);
+
+        // 扇形图片展示
+        const fanContainer = document.getElementById('fanContainer');
+        const fanItems = document.querySelectorAll('.fan-item');
+        const totalItems = fanItems.length;
+        let currentAngle = 0;
+        const angleStep = 360 / totalItems; // 均匀分布形成圆形
+        const radiusX = 500; // 椭圆X轴半径（更宽）
+        const radiusY = 250; // 椭圆Y轴半径（更扁）
+        let hoveredItem = null;
+
+        function updateFan() {
+            fanItems.forEach((item, index) => {
+                const angle = (index * angleStep) + currentAngle;
+                const radian = (angle * Math.PI) / 180;
+                const x = Math.sin(radian) * radiusX;
+                const y = Math.cos(radian) * radiusY;
+                const isHovered = item === hoveredItem;
+                const baseScale = 0.6 + (Math.cos(radian) + 1) * 0.25;
+                const scale = isHovered ? baseScale * 1.5 : baseScale;
+                const zIndex = isHovered ? 200 : Math.round((Math.cos(radian) + 1) * 50);
+                const opacity = 0.5 + (Math.cos(radian) + 1) * 0.25;
+
+                item.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+                item.style.zIndex = zIndex;
+                item.style.opacity = opacity;
+                item.style.transition = 'all 0.3s ease';
+            });
+        }
+
+        // 初始化椭圆排列
+        updateFan();
+
+        // 鼠标悬停图片放大 + 滚轮控制
+        fanItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                hoveredItem = this;
+                updateFan();
+            });
+
+            item.addEventListener('mouseleave', function() {
+                hoveredItem = null;
+                updateFan();
+            });
+
+            // 只在图片上时才能滚轮控制
+            item.addEventListener('wheel', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.deltaY > 0) {
+                    currentAngle -= angleStep * 0.5; // 减小滚动幅度
+                } else {
+                    currentAngle += angleStep * 0.5;
+                }
+                updateFan();
+            }, { passive: false });
+        });
+
+        // 视频悬停播放（带声音）
+        const videoCards = document.querySelectorAll('.video-card');
+        videoCards.forEach(card => {
+            const hoverVideo = card.querySelector('.hover-video');
+
+            card.addEventListener('mouseenter', function() {
+                hoverVideo.currentTime = 0;
+                hoverVideo.play().catch(error => {
+                    console.log('视频播放需要用户交互');
+                });
+            });
+
+            card.addEventListener('mouseleave', function() {
+                hoverVideo.pause();
+                hoverVideo.currentTime = 0;
+            });
+        });
+
+        // 梯形文字逐字显示
+        const trapLines = document.querySelectorAll('.trap-line');
+        let allChars = [];
+
+        // 将每行文字拆分成单个字符
+        trapLines.forEach(line => {
+            const text = line.dataset.text;
+            line.innerHTML = '';
+            [...text].forEach((char, index) => {
+                const span = document.createElement('span');
+                span.className = 'trap-char';
+                span.textContent = char === ' ' ? ' ' : char;
+                line.appendChild(span);
+                allChars.push(span);
+            });
+        });
+
+        // 逐字显示
+        let trapCharIdx = 0;
+        function showNextChar() {
+            if (trapCharIdx < allChars.length) {
+                allChars[trapCharIdx].classList.add('visible');
+                trapCharIdx++;
+                setTimeout(showNextChar, 80);
+            }
+        }
+
+        // 使用 Intersection Observer 检测进入视口
+        const trapObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    showNextChar();
+                    trapObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        trapObserver.observe(document.getElementById('trapezoidText'));
+    </script>
+</body>
+</html>
